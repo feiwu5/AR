@@ -1,0 +1,84 @@
+const $=id=>document.getElementById(id);
+let done=[];try{done=JSON.parse(localStorage.getItem('bf2-done')||'[]')}catch(e){}
+let opened=[];try{opened=JSON.parse(localStorage.getItem('bf2-open')||'[]')}catch(e){}
+const welcome=$('welcome');
+let welcomeSeen=false;try{welcomeSeen=sessionStorage.getItem('bf2-welcome-seen')==='1'}catch(e){}
+if(!welcomeSeen)welcome.classList.add('on');
+function dismissWelcome(){welcome.classList.remove('on');try{sessionStorage.setItem('bf2-welcome-seen','1')}catch(e){}}
+function openCamera(){dismissWelcome();location.href='camera.html'}
+$('welcome-camera').onclick=dismissWelcome;
+$('welcome-explore').onclick=dismissWelcome;
+$('take-photo').onclick=openCamera;
+let curK=null,pend=null,left=false;
+function unlock(k){ // 按過 AR 鏡頭，而且離開後又回到遊戲頁面，才解鎖「領取花蜜」
+ if(!opened.includes(k)){opened.push(k);try{localStorage.setItem('bf2-open',JSON.stringify(opened))}catch(x){}}
+ try{localStorage.removeItem('bf2-pend')}catch(x){}pend=null;left=false;
+ if(curK===k&&$('claim')){$('claim').disabled=false;$('claim').textContent='我完成了，領取花蜜';toast('可以領取花蜜了')}
+}
+document.addEventListener('visibilitychange',()=>{if(!pend)return;if(document.hidden)left=true;else if(left)unlock(pend)});
+const save=()=>{try{localStorage.setItem('bf2-done',JSON.stringify(done))}catch(e){}};
+const key=(z,i)=>z.id+':'+i,total=ZONES.reduce((n,z)=>n+z.tasks.length,0);
+const cnt=z=>z.tasks.filter((t,i)=>done.includes(key(z,i))).length;
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',1800)}
+function closeSheet(){$('sheet').classList.remove('on')}
+$('sheet').onclick=e=>{if(e.target.id=='sheet')closeSheet()};
+function render(){
+ const m=$('map');m.querySelectorAll('.zone').forEach(e=>e.remove());
+ ZONES.forEach(z=>{const c=cnt(z),all=c==z.tasks.length,b=document.createElement('button');
+  b.className='zone'+(all?' done':'');b.style.left=z.x+'%';b.style.top=z.y+'%';
+  b.innerHTML='<span class="ring">'+(all?'✓':z.num)+'</span><span class="lab">'+z.name+' '+c+'/'+z.tasks.length+'</span>';
+  b.onclick=()=>openZone(z);m.appendChild(b)});
+ $('nc').textContent=done.length;$('pb').style.width=done.length/total*100+'%';
+ $('v-rec').innerHTML='<div class="rec"><b>花蜜探索者</b><div class="big">'+done.length+' / '+total+'</div><small>已完成任務</small><div class="bar"><i style="width:'+done.length/total*100+'%"></i></div>花蜜：<b class="acc">'+done.length+' 滴</b></div>'
+  +ZONES.map(z=>'<div class="rec"><b>'+z.name+'</b> <small>'+cnt(z)+' / '+z.tasks.length+'</small>'+z.tasks.map((t,i)=>'<div class="kbi">'+(done.includes(key(z,i))?'✓ ':'□ ')+(t.tip||'任務 '+(i+1))+'</div>').join('')+'</div>').join('')
+  +(done.length==total?'<div class="rec" style="text-align:center"><b>全部任務完成，謝謝你一起探索牧場！</b></div>':'')
+  +'<button class="sec" onclick="if(confirm(\'確定要重新開始嗎？\')){done=[];opened=[];save();try{localStorage.removeItem(\'bf2-open\');localStorage.removeItem(\'bf2-pend\')}catch(x){}render();show(\'map\')}">重新開始</button>';
+}
+function show(v){$('v-map').style.display=v=='map'?'':'none';$('v-rec').style.display=v=='rec'?'':'none';$('n1').className=v=='map'?'on':'';$('n2').className=v=='rec'?'on':''}
+$('n1').onclick=()=>show('map');$('n2').onclick=()=>show('rec');
+function openZone(z){
+ $('sheet').classList.add('on');
+ if(z.tasks.length==1)return openTask(z,0);
+ $('panel').innerHTML='<h2>'+z.name+'</h2><p class="lead">這裡有 '+z.tasks.length+' 個地方可以找，選一個吧！</p>'
+  +z.tasks.map((t,i)=>'<button class="trow" data-i="'+i+'"><img src="'+t.img+'"><div><b>'+(t.title||'任務 '+(i+1))+'</b><br><small>'+(t.tip||'')+'</small></div><span>'+(done.includes(key(z,i))?'✓':'›')+'</span></button>').join('')
+  +'<button class="sec" id="cl">關閉</button>';
+ $('panel').querySelectorAll('.trow').forEach(b=>b.onclick=()=>openTask(z,+b.dataset.i));$('cl').onclick=closeSheet;
+}
+function openTask(z,i){
+ const t=z.tasks[i],k=key(z,i),ok=done.includes(k),p=$('panel');
+ p.innerHTML='<h2>'+z.name+'</h2><p class="lead">來找找這個地方吧！</p><img class="hintimg" src="'+t.img+'">'+(t.tip?'<p>'+t.tip+'</p>':'')
+  +(ok?'<p>✓ 這個任務已完成</p>':'<a class="pri btn" id="lens" href="'+(t.lens||'#')+'"'+(/^https?:/.test(t.lens||'')?' target="_blank" rel="noopener"':'')+'>開啟 AR 鏡頭</a>'+(t.lens?'':'<small>（尚未設定 Lens 網址，請到 zones.js 填入）</small>')
+  +'<hr><b>AR體驗結束後，回來按下面的按鈕</b>'+(t.photo?'<label class="chk"><input type="checkbox" id="pc"> '+t.photo+'（我拍好了）</label>':'')
+  +'<button class="pri" id="claim"'+(opened.includes(k)?'':' disabled')+'>'+(opened.includes(k)?'我完成了，領取花蜜':'先開啟 AR 鏡頭，才能領取花蜜')+'</button>')
+  +'<button class="sec" id="bk">'+(z.tasks.length>1?'返回':'關閉')+'</button>';
+ $('bk').onclick=()=>z.tasks.length>1?openZone(z):closeSheet();
+ curK=k;
+ if($('lens'))$('lens').onclick=e=>{
+  if(!t.lens){e.preventDefault();return unlock(k)} // 還沒設定 Lens 網址時，直接解鎖方便測試
+  if(!opened.includes(k)){pend=k;left=false;try{localStorage.setItem('bf2-pend',k)}catch(x){}$('claim').textContent='玩完 AR 後，回到這個畫面就能領取花蜜'}};
+ if($('claim'))$('claim').onclick=()=>{
+  if(!opened.includes(k))return toast('請先開啟AR鏡頭');
+  if($('pc')&&!$('pc').checked)return toast('先完成合照任務喔～');
+  done.push(k);save();render();
+  p.innerHTML='<div style="text-align:center;padding:18px 0"><h2>領到 1 滴花蜜</h2><small>已完成 '+done.length+' / '+total+' 個任務</small></div><button class="pri" id="ok">繼續探索</button>';
+  $('ok').onclick=()=>cnt(z)<z.tasks.length&&z.tasks.length>1?openZone(z):closeSheet();
+ };
+}
+if(/edit/.test(location.search))$('map').addEventListener('click',e=>{const r=$('map').getBoundingClientRect();toast('x:'+Math.round((e.clientX-r.left)/r.width*100)+'  y:'+Math.round((e.clientY-r.top)/r.height*100))});
+// 地圖可上下左右拖曳（手機直接滑；電腦用滑鼠拖曳），並一開始就捲到有探索圈的中間
+(()=>{const w=document.querySelector('.mapwrap'),im=document.querySelector('#map img');let d=null;
+ const mid=()=>{w.scrollLeft=(w.scrollWidth-w.clientWidth)*.5;w.scrollTop=(w.scrollHeight-w.clientHeight)*.55};mid();im.addEventListener('load',mid);
+ w.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.target.closest('.zone'))return;d={x:e.clientX,y:e.clientY,l:w.scrollLeft,t:w.scrollTop};w.setPointerCapture(e.pointerId);w.style.cursor='grabbing'});
+ w.addEventListener('pointermove',e=>{if(d){w.scrollLeft=d.l-(e.clientX-d.x);w.scrollTop=d.t-(e.clientY-d.y)}});
+ ['pointerup','pointercancel'].forEach(t=>w.addEventListener(t,()=>{d=null;w.style.cursor=''}));w.style.cursor='grab'})();
+// 縮放：＋／－放大縮小，「全圖」一次看完整張地圖
+(()=>{const w=document.querySelector('.mapwrap'),mp=$('map'),box=document.createElement('div');box.className='mapbox';w.parentNode.insertBefore(box,w);box.appendChild(w);
+ const bar=document.createElement('div');bar.className='zoom';bar.innerHTML='<button id="zo">－</button><button id="zf" class="fit">全圖</button><button id="zi">＋</button>';box.appendChild(bar);
+ let cur=1100;const fit=()=>w.clientWidth;
+ function zoom(n){n=Math.max(fit(),Math.min(2400,n));const cx=(w.scrollLeft+w.clientWidth/2)/mp.offsetWidth,cy=(w.scrollTop+w.clientHeight/2)/mp.offsetHeight;
+  cur=n;mp.style.width=n+'px';w.scrollLeft=cx*mp.offsetWidth-w.clientWidth/2;w.scrollTop=cy*mp.offsetHeight-w.clientHeight/2}
+ mp.style.width=cur+'px';
+ $('zi').onclick=()=>zoom(cur*1.3);$('zo').onclick=()=>zoom(cur/1.3);$('zf').onclick=()=>zoom(fit())})();
+try{const sp=localStorage.getItem('bf2-pend');if(sp)unlock(sp)}catch(x){}
+addEventListener('pageshow',()=>{try{const sp=localStorage.getItem('bf2-pend');if(sp)unlock(sp)}catch(x){}}); // 從 AR 相機頁返回（含瀏覽器快取還原）時解鎖
+render();

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>飛牛蝶影｜尋蜜探索</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+ <div id="v-map">
+  <header><h1>飛牛蝶影</h1><div class="nectar">花蜜 <span id="nc">0</span> 滴</div></header>
+  <div class="bar"><i id="pb"></i></div>
+  <div class="mapwrap"><div class="map" id="map"><img src="images/map.jpg" alt="飛牛牧場園區導覽圖"></div></div>
+  <p><small>點地圖上的圈圈，依照提示照片去找找看，再用AR鏡頭掃描。地圖可上下左右拖曳。</small></p>
+ </div>
+ <div id="v-rec" style="display:none"></div>
+</div>
+<nav><button id="n1" class="on">地圖</button><button id="n2">我的紀錄</button><button id="take-photo">跟蝴蝶拍照</button></nav>
+<div class="toast" id="toast"></div>
+<div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
+<div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+ <section class="welcome-card">
+  <p class="welcome-kicker">歡迎來到飛牛牧場</p>
+  <h2 id="welcome-title">飛牛蝶影｜尋蜜探索</h2>
+  <p>遊戲規則</p>
+  <ol>
+   <li>點地圖上的探索區，依照提示尋找目標。</li>
+   <li>開啟 AR 體驗後回到遊戲，即可領取花蜜。</li>
+   <li>完成所有任務，看看你的探索紀錄。</li>
+  </ol>
+  <p class="welcome-callout">來跟蝴蝶拍一張照吧！</p>
+  <a class="pri" id="welcome-camera" href="camera.html">開啟蝴蝶相機</a>
+  <button class="sec" id="welcome-explore">先開始探索</button>
+ </section>
+</div>
+<script src="zones.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

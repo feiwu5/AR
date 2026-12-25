@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>飛牛蝶影｜AR 相機</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;color:#fff;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0}#stage canvas{width:100%;height:100%;object-fit:cover;display:block}
+#msg{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));left:12px;right:12px;text-align:center;font-size:14px;text-shadow:0 1px 3px #000;z-index:3}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-around;padding:18px 12px calc(22px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(0,0,0,.55));z-index:3}
+.side{min-width:76px;padding:10px 12px;border:1.5px solid #fff;border-radius:4px;background:rgba(0,0,0,.35);color:#fff;font-size:14px}
+#shot{width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.25);padding:0}
+#shot:active{background:#fff}
+#prev{position:fixed;inset:0;background:#111;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:5;padding:16px}
+#prev.on{display:flex}#pv{max-width:100%;max-height:68vh;border:2px solid #fff}
+#prev p{margin:0;font-size:13px;color:#ccc;text-align:center}
+#prev .row{display:flex;gap:10px;width:100%;max-width:420px}#prev button{flex:1;padding:13px;font-size:16px;border-radius:4px;border:1.5px solid #fff;background:none;color:#fff}
+#prev #sv{background:#b4472f;border-color:#b4472f;font-weight:700}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4;transition:opacity .25s}
+</style>
+</head>
+<body>
+<div id="stage"></div><div id="msg">載入 AR 中…</div><div id="flash"></div>
+<div class="bar"><button class="side" id="back">返回遊戲</button><button id="shot" aria-label="拍照"></button><button class="side" id="flip">翻轉鏡頭</button></div>
+<div id="prev"><img id="pv" alt="照片預覽"><p>iPhone 若沒跳出儲存選項，可以長按照片，選「加入照片」</p><div class="row"><button id="again">重拍</button><button id="sv">儲存／分享</button></div></div>
+<script type="module">
+import {bootstrapCameraKit,createMediaStreamSource,Transform2D} from 'https://cdn.jsdelivr.net/npm/@snap/camera-kit@1.22.0/+esm';
+// ===== 設定（Staging 測試用）=====
+const CFG={
+ token:'eyJhbGciOiJIUzI1NiIsImtpZCI6IkNhbnZhc1MyU0hNQUNQcm9kIiwidHlwIjoiSldUIn0.eyJhdWQiOiJjYW52YXMtY2FudmFzYXBpIiwiaXNzIjoiY2FudmFzLXMyc3Rva2VuIiwibmJmIjoxNzk4MDQwMTE4LCJzdWIiOiI4MmNiMzZmMS0yZTdhLTQzY2QtODJmMC00NTM1MDRlMWE4MDV-U1RBR0lOR35hYzVlOWZmOC00YTdhLTQ0Y2MtODAzNS01MWYyN2VjYzFkYTIifQ.GOoF9EbsolHdgL_Zn68sScSfa0c_NDqT32tZRP2Wuz0',
+ group:'9015004e-7257-4ff4-aa01-234f44df7b5f',
+ lens:'6dc0c6ab-2888-403e-9301-acdf3b97ad7c'   // 網址沒帶 ?lens= 時使用的預設 Lens
+};
+const $=id=>document.getElementById(id),msg=t=>$('msg').textContent=t;
+const lensId=new URLSearchParams(location.search).get('lens')||CFG.lens;
+let facing='environment',session,stream,cap=null,blob=null;
+async function useCamera(){
+ if(stream)stream.getTracks().forEach(t=>t.stop());
+ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false});
+ await session.setSource(createMediaStreamSource(stream,facing==='user'?{transform:Transform2D.MirrorX,cameraType:'user'}:{cameraType:'environment'}));
+}
+(async()=>{try{
+ const kit=await bootstrapCameraKit({apiToken:CFG.token});
+ session=await kit.createSession();
+ $('stage').appendChild(session.output.live);
+ const lens=await kit.lensRepository.loadLens(lensId,CFG.group);
+ await session.applyLens(lens);
+ await useCamera();session.play();
+ try{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.srcObject=session.output.live.captureStream(30);v.play().catch(()=>{});cap=v}catch(e){cap=null}
+ msg('');
+}catch(e){msg('無法啟動 AR：'+(e&&e.message||e)+'（請確認已允許相機、網路正常）')}})();
+$('flip').onclick=async()=>{facing=facing==='user'?'environment':'user';try{await useCamera()}catch(e){msg('切換鏡頭失敗')}};
+$('back').onclick=()=>{if(history.length>1)history.back();else location.href='index.html'};
+$('shot').onclick=()=>{
+ if(!session)return msg('AR 還在載入，請稍等');
+ const src=cap&&cap.readyState>=2&&cap.videoWidth?cap:session.output.live,w=src.videoWidth||src.width,h=src.videoHeight||src.height;
+ const o=document.createElement('canvas');o.width=w;o.height=h;o.getContext('2d').drawImage(src,0,0,w,h);
+ $('flash').style.opacity=.9;setTimeout(()=>$('flash').style.opacity=0,120);
+ o.toBlob(b=>{if(!b)return msg('拍照失敗，請再試一次');blob=b;$('pv').src=URL.createObjectURL(b);$('prev').classList.add('on')},'image/jpeg',.92);
+};
+$('again').onclick=()=>$('prev').classList.remove('on');
+$('sv').onclick=async()=>{
+ const f=new File([blob],'飛牛蝶影.jpg',{type:'image/jpeg'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'飛牛蝶影'});return}catch(e){if(e.name==='AbortError')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='飛牛蝶影.jpg';a.click();
+};
+</script>
+</body>
+</html>

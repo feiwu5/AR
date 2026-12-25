@@ -1,0 +1,46 @@
+:root{--paper:#f6efe0;--card:#fffaf0;--ink:#3b2f24;--sub:#7a6b58;--red:#b4472f;--grn:#6f8f4e;--line:#d9cdb4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.55}
+.app{max-width:780px;margin:0 auto;min-height:100vh;padding:14px 14px 84px}
+header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:10px}
+h1{font:700 24px/1.2 "Noto Serif TC","Songti TC","PMingLiU",serif;margin:0;letter-spacing:2px}
+.nectar{font-size:14px;color:var(--ink)}.nectar span{font-weight:700;color:var(--red);font-size:18px}
+.bar{height:6px;background:var(--line);margin:0 0 12px}.bar i{display:block;height:100%;width:0;background:var(--grn);transition:width .4s}
+.mapwrap{overflow:auto;height:min(70vh,520px);overscroll-behavior:contain;border:1.5px solid var(--ink);background:#fff;cursor:grab}
+.mapbox{position:relative}
+.map{position:relative;width:1100px}.map img{display:block;width:100%}
+.zone{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;cursor:pointer;text-align:center;font:inherit;color:inherit}
+.ring{display:grid;place-items:center;width:40px;height:40px;margin:0 auto;border-radius:50%;border:3px solid var(--red);background:var(--card);font-weight:700;font-size:15px;color:var(--red)}
+.zone.done .ring{background:var(--grn);border-color:#4f6c35;color:#fff}
+.lab{display:inline-block;margin-top:2px;font-size:12px;background:var(--card);border:1px solid var(--ink);color:var(--ink);padding:1px 6px;white-space:nowrap}
+.zoom{position:absolute;right:8px;bottom:8px;display:flex;gap:4px;z-index:2}
+.zoom button{height:36px;min-width:36px;padding:0 10px;border:1.5px solid var(--ink);background:var(--card);font-size:16px;color:var(--ink);cursor:pointer}
+.sheet{position:fixed;inset:0;background:rgba(40,30,20,.55);display:none;align-items:flex-end;justify-content:center;z-index:5}.sheet.on{display:flex}
+.panel{background:var(--card);width:100%;max-width:480px;border-top:2px solid var(--ink);padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto}
+.panel h2{font:700 20px/1.3 "Noto Serif TC","Songti TC",serif;margin:0 0 4px}.lead{margin:2px 0 10px;color:var(--sub)}
+.hintimg{width:100%;display:block;border:1.5px solid var(--ink);margin-bottom:8px}
+.pri,.sec{display:block;width:100%;padding:12px;font-size:16px;margin-top:10px;cursor:pointer;text-align:center;text-decoration:none;border-radius:4px}
+.pri{background:var(--red);color:#fff;border:0;font-weight:700}
+.sec{background:none;border:1.5px solid var(--ink);color:var(--ink)}
+.chk{display:block;margin-top:8px}
+hr{border:0;border-top:1px dashed var(--sub);margin:14px 0 8px}
+.trow{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--line);background:var(--paper);padding:8px;margin-top:8px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.trow img{width:68px;height:68px;object-fit:cover}.trow div{flex:1}.trow span{font-size:20px;padding-right:6px;color:var(--grn)}
+.rec{background:var(--card);border:1px solid var(--line);padding:14px;margin-bottom:12px}
+.big{font:700 28px/1.2 "Noto Serif TC",serif;color:var(--grn)}.acc{color:var(--red)}
+.kbi{margin-top:6px;padding:8px 10px;background:var(--paper);font-size:14px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:var(--card);border-top:2px solid var(--ink);padding-bottom:env(safe-area-inset-bottom,0px);z-index:4}
+nav button{flex:1;max-width:240px;border:0;background:none;color:var(--sub);font-size:15px;padding:12px;cursor:pointer}nav button.on{color:var(--red);font-weight:700;box-shadow:inset 0 -3px 0 var(--red)}
+nav #take-photo{background:var(--red);color:#fff;font-weight:700}
+.welcome{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(40,30,20,.68);z-index:10}
+.welcome.on{display:flex}
+.welcome-card{width:100%;max-width:480px;max-height:90vh;overflow:auto;background:var(--card);border:2px solid var(--ink);padding:20px}
+.welcome-card h2{font:700 22px/1.3 "Noto Serif TC","Songti TC",serif;margin:0 0 12px}
+.welcome-card p{margin:8px 0}
+.welcome-card ol{padding-left:24px;margin:6px 0}
+.welcome-card li{padding:3px 0}
+.welcome-kicker{color:var(--grn);font-weight:700}
+.welcome-callout{text-align:center;font-weight:700;font-size:18px;color:var(--red);margin-top:14px!important}
+.toast{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;z-index:9;display:none}
+small{color:var(--sub)}
+.pri:disabled{background:var(--line);color:var(--sub);cursor:not-allowed}
