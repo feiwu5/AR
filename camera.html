@@ -25,7 +25,7 @@
 <div class="bar"><button class="side" id="back">返回遊戲</button><button id="shot" aria-label="拍照"></button><button class="side" id="flip">翻轉鏡頭</button></div>
 <div id="prev"><img id="pv" alt="照片預覽"><p>iPhone 若沒跳出儲存選項，可以長按照片，選「加入照片」</p><div class="row"><button id="again">重拍</button><button id="sv">儲存／分享</button></div></div>
 <script type="module">
-import {bootstrapCameraKit,createMediaStreamSource,Transform2D} from 'https://cdn.jsdelivr.net/npm/@snap/camera-kit@1.22.0/+esm';
+let bootstrapCameraKit,createMediaStreamSource,Transform2D; // 改成動態載入，失敗時才看得到錯誤
 // ===== 設定（Staging 測試用）=====
 const CFG={
  token:'eyJhbGciOiJIUzI1NiIsImtpZCI6IkNhbnZhc1MyU0hNQUNQcm9kIiwidHlwIjoiSldUIn0.eyJhdWQiOiJjYW52YXMtY2FudmFzYXBpIiwiaXNzIjoiY2FudmFzLXMyc3Rva2VuIiwibmJmIjoxNzk4MDQwMTE4LCJzdWIiOiI4MmNiMzZmMS0yZTdhLTQzY2QtODJmMC00NTM1MDRlMWE4MDV-U1RBR0lOR35hYzVlOWZmOC00YTdhLTQ0Y2MtODAzNS01MWYyN2VjYzFkYTIifQ.GOoF9EbsolHdgL_Zn68sScSfa0c_NDqT32tZRP2Wuz0',
@@ -40,16 +40,27 @@ async function useCamera(){
  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false});
  await session.setSource(createMediaStreamSource(stream,facing==='user'?{transform:Transform2D.MirrorX,cameraType:'user'}:{cameraType:'environment'}));
 }
+let step='',sec=0,timer;
+const go=t=>{step=t;sec=0;msg(t+'…')};
+addEventListener('unhandledrejection',e=>msg('卡在「'+step+'」：'+(e.reason&&e.reason.message||e.reason)));
 (async()=>{try{
+ timer=setInterval(()=>{if($('msg').textContent.startsWith(step))msg(step+'… '+(++sec)+' 秒')},1000);
+ go('1 下載 Camera Kit');
+ ({bootstrapCameraKit,createMediaStreamSource,Transform2D}=await import('https://cdn.jsdelivr.net/npm/@snap/camera-kit@1.22.0/+esm'));
+ go('2 初始化（檢查 token）');
  const kit=await bootstrapCameraKit({apiToken:CFG.token});
+ go('3 建立 Session');
  session=await kit.createSession();
  $('stage').appendChild(session.output.live);
+ go('4 載入 Lens');
  const lens=await kit.lensRepository.loadLens(lensId,CFG.group);
+ go('5 套用 Lens');
  await session.applyLens(lens);
+ go('6 開啟相機');
  await useCamera();session.play();
  try{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.srcObject=session.output.live.captureStream(30);v.play().catch(()=>{});cap=v}catch(e){cap=null}
- msg('');
-}catch(e){msg('無法啟動 AR：'+(e&&e.message||e)+'（請確認已允許相機、網路正常）')}})();
+ clearInterval(timer);msg('');
+}catch(e){clearInterval(timer);console.error(e);msg('卡在「'+step+'」：'+(e&&e.name)+' '+(e&&e.message||e))}})();
 $('flip').onclick=async()=>{facing=facing==='user'?'environment':'user';try{await useCamera()}catch(e){msg('切換鏡頭失敗')}};
 $('back').onclick=()=>{if(history.length>1)history.back();else location.href='index.html'};
 $('shot').onclick=()=>{
