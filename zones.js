@@ -12,7 +12,7 @@ const ZONES=[
   {img:'images/hint-6.jpg',tip:'找找乳牛雕像',lens:'https://lens.snap.com/experience/bdd8c92e-1dd7-4904-bae4-2057765ac558',photo:''}]},
  {id:'z27',num:27,name:'乳牛生態區',x:57,y:38.2,tasks:[
   {img:'images/hint-9.jpg',tip:'找找黃頭鷺立牌',lens:'https://lens.snap.com/experience/9c770c0c-8cd1-4d71-a0a6-048cf5fa187c',photo:''},
-  {img:'images/hint-14.jpg',tip:'找找荷仕登乳牛和娟姍乳牛',lens:'https://www.snapchat.com/lens/c97c7de7fbca46fdae2f79fc90bd6426?utm=qr',photo:''}]},
+  {img:'images/hint-14.jpg',tip:'找找荷仕登乳牛和娟姍乳牛',lens:'https://lens.snap.com/experience/c789dfe4-13b5-415b-84b4-9780b8b8f4cf',photo:''}]},
  {id:'z24',num:24,name:'兔寶寶的家',x:64,y:38.2,tasks:[
   {img:'images/hint-19.jpg',tip:'找找天竺鼠',lens:'https://lens.snap.com/experience/50d36505-e6de-4375-8b0a-5ab70206f39a',photo:''}]},
  {id:'z25',num:25,name:'黑山羊生態區',x:74,y:45.7,tasks:[

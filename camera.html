@@ -46,7 +46,7 @@ addEventListener('unhandledrejection',e=>msg('卡在「'+step+'」：'+(e.reason
 (async()=>{try{
  timer=setInterval(()=>{if($('msg').textContent.startsWith(step))msg(step+'… '+(++sec)+' 秒')},1000);
  go('1 下載 Camera Kit');
- ({bootstrapCameraKit,createMediaStreamSource,Transform2D}=await import('https://esm.sh/@snap/camera-kit@1.22.0'));
+ ({bootstrapCameraKit,createMediaStreamSource,Transform2D}=await import('./camera-kit.bundle.js'));
  go('2 初始化（檢查 token）');
  const kit=await bootstrapCameraKit({apiToken:CFG.token});
  go('3 建立 Session');

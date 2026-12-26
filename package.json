@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "scripts": {
+    "build": "mkdir -p dist && cp -r index.html camera.html style.css app.js zones.js images dist/ && esbuild ck.js --bundle --format=esm --outfile=dist/camera-kit.bundle.js"
+  },
+  "dependencies": { "@snap/camera-kit": "1.22.0" },
+  "devDependencies": { "esbuild": "0.25.0" }
+}
