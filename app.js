@@ -37,7 +37,7 @@ function render(){
 function show(v){$('v-map').style.display=v=='map'?'':'none';$('v-rec').style.display=v=='rec'?'':'none';$('n1').className=v=='map'?'on':'';$('n2').className=v=='rec'?'on':''}
 $('n1').onclick=()=>show('map');$('n2').onclick=()=>show('rec');
 // ===== 紀念合照：用手機內建相機拍，縮小後存進相簿 =====
-const poseBox=t=>t.pose?'<hr><h2>留下一張紀念合照吧</h2><p>'+t.pose+'</p><label class="pri btn">開啟相機拍照<input type="file" id="pose-file" accept="image/*" capture="user" hidden></label><div id="pose-out"></div>':'';
+const poseBox=t=>t.pose||t.poseTitle?'<hr><h2>'+(t.poseTitle||'留下一張紀念合照吧')+'</h2>'+(t.pose?'<p>'+t.pose+'</p>':'')+'<label class="pri btn">開啟相機拍照<input type="file" id="pose-file" accept="image/*" capture="user" hidden></label><div id="pose-out"></div>':'';
 async function savePhoto(file){
  const u=URL.createObjectURL(file),im=new Image();im.src=u;await im.decode();
  const r=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
