@@ -16,9 +16,11 @@ const ZONES=[
   {img:'images/hint-14.jpg',tip:'找找荷仕登乳牛和娟姍乳牛',lens:'camera.html?group=d13a591d-e801-47e2-b6d6-ae5134a2a0d4&lens=150667fe-0d4e-4094-8ff9-c11b29c4db4e&facing=user',photo:'',before:'挑戰題目需開啟前置鏡頭並擺頭回答',poseTitle:'跟牛群們一起拍張照吧'}]},
  {id:'z24',num:24,name:'兔寶寶的家',x:64,y:38.2,tasks:[
   {img:'images/hint-19.jpg',tip:'找找天竺鼠',lens:'https://lens.snap.com/experience/50d36505-e6de-4375-8b0a-5ab70206f39a',photo:'',pose:'食指與中指比出 V 字放頭頂側邊。'}]},
- {id:'z25',num:25,name:'黑山羊生態區',x:74,y:45.7,tasks:[
-  {title:'黑山羊的介紹',img:'images/hint-18.jpg',tip:'找找台灣黑山羊',lens:'camera.html?group=d13a591d-e801-47e2-b6d6-ae5134a2a0d4&lens=438fab7d-a512-485b-b57e-f1f175f9c17b',photo:'',poseTitle:'留下一張紀念合照吧'},
-  {title:'黑山羊題目挑戰',img:'images/hint-18.jpg',tip:'找找台灣黑山羊',lens:'camera.html?group=d13a591d-e801-47e2-b6d6-ae5134a2a0d4&lens=f0e165fe-50e9-48b8-8a7e-2b61a34f8b2f&facing=user',photo:'',before:'開啟前置鏡頭並擺頭回答問題',poseTitle:'留下一張紀念合照吧'}]},
+ {id:'z25',num:25,name:'黑山羊生態區',x:74,y:45.7,
+  onePlace:'找找台灣黑山羊', // 同一個地點、多個任務時填寫
+  lead:'找到台灣黑山羊後，完成「介紹」和「挑戰」兩個任務吧！',tasks:[
+  {title:'黑山羊的介紹',sub:'認識台灣黑山羊',img:'images/hint-18.jpg',tip:'找找台灣黑山羊',lens:'camera.html?group=d13a591d-e801-47e2-b6d6-ae5134a2a0d4&lens=438fab7d-a512-485b-b57e-f1f175f9c17b',photo:'',poseTitle:'留下一張紀念合照吧'},
+  {title:'黑山羊題目挑戰',sub:'擺頭回答問題',img:'images/hint-18.jpg',tip:'找找台灣黑山羊',lens:'camera.html?group=d13a591d-e801-47e2-b6d6-ae5134a2a0d4&lens=f0e165fe-50e9-48b8-8a7e-2b61a34f8b2f&facing=user',photo:'',before:'開啟前置鏡頭並擺頭回答問題',poseTitle:'留下一張紀念合照吧'}]},
  {id:'z28',num:28,name:'綿羊生態區',x:79.5,y:31,tasks:[
   {img:'images/hint-24.jpg',tip:'找找巴貝多黑肚綿羊',lens:'camera.html?group=d13a591d-e801-47e2-b6d6-ae5134a2a0d4&lens=24116614-24b0-4d8b-9b8f-c8ab4f81beda',photo:'',
    pose:'雙手握拳，只伸出食指與中指（或小指），將手背貼在頭頂兩側，模仿彎曲的羊角。'}]},
