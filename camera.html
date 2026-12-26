@@ -22,7 +22,7 @@
 </head>
 <body>
 <div id="stage"></div><div id="msg">載入 AR 中…</div><div id="flash"></div>
-<div class="bar"><button class="side" id="back">返回遊戲</button><button id="shot" aria-label="拍照"></button><button class="side" id="swap" hidden>換特效</button><button class="side" id="flip">翻轉鏡頭</button></div>
+<div class="bar"><button class="side" id="back">返回遊戲</button><button id="shot" aria-label="拍照"></button><button class="side" id="flip">翻轉鏡頭</button></div>
 <div id="prev"><img id="pv" alt="照片預覽"><p>iPhone 若沒跳出儲存選項，可以長按照片，選「加入照片」</p><div class="row"><button id="again">重拍</button><button id="sv">儲存／分享</button></div></div>
 <script type="module">
 let bootstrapCameraKit,createMediaStreamSource,Transform2D; // 改成動態載入，失敗時才看得到錯誤
@@ -60,22 +60,8 @@ addEventListener('unhandledrejection',e=>msg('卡在「'+step+'」：'+(e.reason
  go('6 開啟相機');
  await useCamera();session.play();
  try{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.srcObject=session.output.live.captureStream(30);v.play().catch(()=>{});cap=v}catch(e){cap=null}
- clearInterval(timer);msg('');if(!taskLens)setupSwap(kit,lens);
+ clearInterval(timer);msg('');
 }catch(e){clearInterval(timer);console.error(e);msg('卡在「'+step+'」：'+(e&&e.name)+' '+(e&&e.message||e))}})();
-// ===== 切換特效：讀取 Lens Group 裡的所有 Lens =====
-async function setupSwap(kit,first){
- try{
-  const {lenses}=await kit.lensRepository.loadLensGroups([CFG.group]);
-  if(lenses.length<2)return;
-  let i=lenses.findIndex(l=>l.id===first.id),busy=false;
-  $('swap').hidden=false;
-  $('swap').onclick=async()=>{
-   if(busy)return;busy=true;const n=(i+1)%lenses.length;msg('切換特效中…');
-   try{await session.applyLens(lenses[n]);i=n;msg(lenses[n].name||'')}catch(e){msg('切換特效失敗')}
-   busy=false;
-  };
- }catch(e){console.error(e)}
-}
 let flipping=false;
 $('flip').onclick=async()=>{
  if(flipping||!stream)return;flipping=true;
