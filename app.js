@@ -65,7 +65,7 @@ function openZone(z){
 function openTask(z,i){
  const t=z.tasks[i],k=key(z,i),ok=done.includes(k),p=$('panel');
  p.innerHTML='<h2>'+z.name+'</h2><p class="lead">來找找這個地方吧！</p><img class="hintimg" src="'+t.img+'">'+(t.tip?'<p>'+t.tip+'</p>':'')
-  +(ok?'<p>✓ 這個任務已完成</p>'+poseBox(t):'<a class="pri btn" id="lens" href="'+(t.lens||'#')+'"'+(/^https?:/.test(t.lens||'')?' target="_blank" rel="noopener"':'')+'>開啟 AR 鏡頭</a>'+(t.lens?'':'<small>（尚未設定 Lens 網址，請到 zones.js 填入）</small>')
+  +(ok?'<p>✓ 這個任務已完成</p>'+poseBox(t):(t.before?'<p><b>'+t.before+'</b></p>':'')+'<a class="pri btn" id="lens" href="'+(t.lens||'#')+'"'+(/^https?:/.test(t.lens||'')?' target="_blank" rel="noopener"':'')+'>開啟 AR 鏡頭</a>'+(t.lens?'':'<small>（尚未設定 Lens 網址，請到 zones.js 填入）</small>')
   +'<hr><b>AR體驗結束後，回來按下面的按鈕</b>'+(t.photo?'<label class="chk"><input type="checkbox" id="pc"> '+t.photo+'（我拍好了）</label>':'')
   +'<button class="pri" id="claim"'+(opened.includes(k)?'':' disabled')+'>'+(opened.includes(k)?'我完成了，領取花蜜':'先開啟 AR 鏡頭，才能領取花蜜')+'</button>')
   +'<button class="sec" id="bk">'+(z.tasks.length>1?'返回':'關閉')+'</button>';

@@ -35,7 +35,7 @@ const CFG={
 const $=id=>document.getElementById(id),msg=t=>$('msg').textContent=t;
 const params=new URLSearchParams(location.search),taskLens=params.get('lens');
 const lensId=taskLens||CFG.lens,groupId=params.get('group')||CFG.group;
-let facing=taskLens?'environment':'user',session,stream,cap=null,blob=null;
+let facing=params.get('facing')||(taskLens?'environment':'user'),session,stream,cap=null,blob=null;
 async function useCamera(){
  if(stream){session.pause();stream.getTracks().forEach(t=>t.stop());} // 換鏡頭前先暫停
  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false});
