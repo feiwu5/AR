@@ -18,12 +18,20 @@
 #prev .row{display:flex;gap:10px;width:100%;max-width:420px}#prev button{flex:1;padding:13px;font-size:16px;border-radius:4px;border:1.5px solid #fff;background:none;color:#fff}
 #prev #sv{background:#b4472f;border-color:#b4472f;font-weight:700}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4;transition:opacity .25s}
+#album,#view{position:fixed;inset:0;background:#111;display:none;flex-direction:column;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px))}
+#album{z-index:6}#view{z-index:7;align-items:center;justify-content:center;gap:12px}#album.on,#view.on{display:flex}
+#grid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;align-content:start;margin-top:10px}
+#grid img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+#vimg{max-width:100%;max-height:70vh}.row2{display:flex;gap:10px;width:100%;max-width:420px;justify-content:center}
+.head{display:flex;justify-content:space-between;align-items:center}.row2 button{flex:1}
 </style>
 </head>
 <body>
 <div id="stage"></div><div id="msg">載入 AR 中…</div><div id="flash"></div>
-<div class="bar"><button class="side" id="back">返回遊戲</button><button id="shot" aria-label="拍照"></button><button class="side" id="flip">翻轉鏡頭</button></div>
+<div class="bar"><button class="side" id="back">返回遊戲</button><button id="shot" aria-label="拍照"></button><button class="side" id="open-album">相簿</button><button class="side" id="flip">翻轉鏡頭</button></div>
 <div id="prev"><img id="pv" alt="照片預覽"><p>iPhone 若沒跳出儲存選項，可以長按照片，選「加入照片」</p><div class="row"><button id="again">重拍</button><button id="sv">儲存／分享</button></div></div>
+<div id="album"><div class="head"><b>我的相簿</b><button class="side" id="close-album">關閉</button></div><p id="tip" style="font-size:13px;color:#ccc">照片只存在這支手機的瀏覽器裡，重要的請另外儲存。</p><div id="grid"></div></div>
+<div id="view"><img id="vimg" alt="照片"><div class="row2"><button class="side" id="vback">返回</button><button class="side" id="vsave">儲存／分享</button><button class="side" id="vdel">刪除</button></div></div>
 <script type="module">
 let bootstrapCameraKit,createMediaStreamSource,Transform2D; // 改成動態載入，失敗時才看得到錯誤
 // ===== 設定（Staging 測試用）=====
@@ -34,7 +42,7 @@ const CFG={
 };
 const $=id=>document.getElementById(id),msg=t=>$('msg').textContent=t;
 const lensId=new URLSearchParams(location.search).get('lens')||CFG.lens;
-let facing='environment',session,stream,cap=null,blob=null;
+let facing='user',session,stream,cap=null,blob=null;
 async function useCamera(){
  if(stream)stream.getTracks().forEach(t=>t.stop());
  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false});
@@ -68,13 +76,37 @@ $('shot').onclick=()=>{
  const src=cap&&cap.readyState>=2&&cap.videoWidth?cap:session.output.live,w=src.videoWidth||src.width,h=src.videoHeight||src.height;
  const o=document.createElement('canvas');o.width=w;o.height=h;o.getContext('2d').drawImage(src,0,0,w,h);
  $('flash').style.opacity=.9;setTimeout(()=>$('flash').style.opacity=0,120);
- o.toBlob(b=>{if(!b)return msg('拍照失敗，請再試一次');blob=b;$('pv').src=URL.createObjectURL(b);$('prev').classList.add('on')},'image/jpeg',.92);
+ o.toBlob(b=>{if(!b)return msg('拍照失敗，請再試一次');blob=b;b.arrayBuffer().then(buf=>db('readwrite',s=>s.add({buf}))).then(()=>msg('')).catch(()=>msg('相簿儲存失敗，請按「儲存／分享」'));$('pv').src=URL.createObjectURL(b);$('prev').classList.add('on')},'image/jpeg',.92);
 };
 $('again').onclick=()=>$('prev').classList.remove('on');
-$('sv').onclick=async()=>{
- const f=new File([blob],'飛牛蝶影.jpg',{type:'image/jpeg'});
+async function share(data){
+ const f=new File([data],'飛牛蝶影.jpg',{type:'image/jpeg'});
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'飛牛蝶影'});return}catch(e){if(e.name==='AbortError')return}}
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='飛牛蝶影.jpg';a.click();
+ const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download='飛牛蝶影.jpg';a.click();
+}
+$('sv').onclick=()=>share(blob);
+// ===== 相簿（IndexedDB）=====
+const openDB=()=>new Promise((ok,no)=>{const r=indexedDB.open('bf2-album',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos',{autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function db(mode,fn){const d=await openDB();return new Promise((ok,no)=>{const t=d.transaction('photos',mode),r=fn(t.objectStore('photos'));t.oncomplete=()=>{d.close();ok(r.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}})}
+let urls=[],cur=null,sure=false;
+async function showAlbum(){
+ $('album').classList.add('on');const g=$('grid');
+ try{
+  const keys=await db('readonly',s=>s.getAllKeys()),list=await db('readonly',s=>s.getAll());
+  urls.forEach(u=>URL.revokeObjectURL(u));urls=[];g.textContent=list.length?'':'還沒有照片';
+  for(let i=list.length-1;i>=0;i--){
+   const data=new Blob([list[i].buf],{type:'image/jpeg'}),u=URL.createObjectURL(data),im=document.createElement('img');urls.push(u);im.src=u;im.alt='照片';
+   im.onclick=()=>{cur={key:keys[i],data};sure=false;$('vdel').textContent='刪除';$('vimg').src=u;$('view').classList.add('on')};g.appendChild(im);
+  }
+ }catch(e){g.textContent='無法讀取相簿'}
+}
+$('open-album').onclick=showAlbum;
+$('close-album').onclick=()=>$('album').classList.remove('on');
+$('vback').onclick=()=>$('view').classList.remove('on');
+$('vsave').onclick=()=>share(cur.data);
+$('vdel').onclick=async()=>{
+ if(!sure){sure=true;$('vdel').textContent='確定刪除？';return}
+ try{await db('readwrite',s=>s.delete(cur.key));$('view').classList.remove('on');showAlbum()}catch(e){$('vdel').textContent='刪除失敗'}
 };
 </script>
 </body>
