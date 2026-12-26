@@ -36,6 +36,24 @@ function render(){
 }
 function show(v){$('v-map').style.display=v=='map'?'':'none';$('v-rec').style.display=v=='rec'?'':'none';$('n1').className=v=='map'?'on':'';$('n2').className=v=='rec'?'on':''}
 $('n1').onclick=()=>show('map');$('n2').onclick=()=>show('rec');
+// ===== 紀念合照：用手機內建相機拍，縮小後存進相簿 =====
+const poseBox=t=>t.pose?'<hr><h2>留下一張紀念合照吧</h2><p>'+t.pose+'</p><label class="pri btn">開啟相機拍照<input type="file" id="pose-file" accept="image/*" capture="user" hidden></label><div id="pose-out"></div>':'';
+async function savePhoto(file){
+ const u=URL.createObjectURL(file),im=new Image();im.src=u;await im.decode();
+ const r=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+ c.width=im.naturalWidth*r;c.height=im.naturalHeight*r;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+ const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9)),buf=await blob.arrayBuffer();
+ const d=await new Promise((ok,no)=>{const q=indexedDB.open('bf2-album',1);q.onupgradeneeded=()=>q.result.createObjectStore('photos',{autoIncrement:true});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+ await new Promise((ok,no)=>{const x=d.transaction('photos','readwrite');x.objectStore('photos').add({buf});x.oncomplete=ok;x.onerror=x.onabort=()=>no(x.error)});d.close();
+ return blob;
+}
+function bindPose(){
+ const f=$('pose-file');if(!f)return;
+ f.onchange=async()=>{const file=f.files[0],out=$('pose-out');if(!file)return;out.textContent='儲存中…';
+  try{const blob=await savePhoto(file);out.innerHTML='<img class="hintimg" style="margin-top:10px"><p>✓ 已存到相簿</p>';out.querySelector('img').src=URL.createObjectURL(blob)}
+  catch(e){out.textContent='照片儲存失敗，請再試一次'}
+  f.value='';};
+}
 function openZone(z){
  $('sheet').classList.add('on');
  if(z.tasks.length==1)return openTask(z,0);
@@ -47,12 +65,13 @@ function openZone(z){
 function openTask(z,i){
  const t=z.tasks[i],k=key(z,i),ok=done.includes(k),p=$('panel');
  p.innerHTML='<h2>'+z.name+'</h2><p class="lead">來找找這個地方吧！</p><img class="hintimg" src="'+t.img+'">'+(t.tip?'<p>'+t.tip+'</p>':'')
-  +(ok?'<p>✓ 這個任務已完成</p>':'<a class="pri btn" id="lens" href="'+(t.lens||'#')+'"'+(/^https?:/.test(t.lens||'')?' target="_blank" rel="noopener"':'')+'>開啟 AR 鏡頭</a>'+(t.lens?'':'<small>（尚未設定 Lens 網址，請到 zones.js 填入）</small>')
+  +(ok?'<p>✓ 這個任務已完成</p>'+poseBox(t):'<a class="pri btn" id="lens" href="'+(t.lens||'#')+'"'+(/^https?:/.test(t.lens||'')?' target="_blank" rel="noopener"':'')+'>開啟 AR 鏡頭</a>'+(t.lens?'':'<small>（尚未設定 Lens 網址，請到 zones.js 填入）</small>')
   +'<hr><b>AR體驗結束後，回來按下面的按鈕</b>'+(t.photo?'<label class="chk"><input type="checkbox" id="pc"> '+t.photo+'（我拍好了）</label>':'')
   +'<button class="pri" id="claim"'+(opened.includes(k)?'':' disabled')+'>'+(opened.includes(k)?'我完成了，領取花蜜':'先開啟 AR 鏡頭，才能領取花蜜')+'</button>')
   +'<button class="sec" id="bk">'+(z.tasks.length>1?'返回':'關閉')+'</button>';
  $('bk').onclick=()=>z.tasks.length>1?openZone(z):closeSheet();
  curK=k;
+ bindPose();
  if($('lens'))$('lens').onclick=e=>{
   if(!t.lens){e.preventDefault();return unlock(k)} // 還沒設定 Lens 網址時，直接解鎖方便測試
   if(!opened.includes(k)){pend=k;left=false;try{localStorage.setItem('bf2-pend',k)}catch(x){}$('claim').textContent='玩完 AR 後，回到這個畫面就能領取花蜜'}};
@@ -60,7 +79,8 @@ function openTask(z,i){
   if(!opened.includes(k))return toast('請先開啟AR鏡頭');
   if($('pc')&&!$('pc').checked)return toast('先完成合照任務喔～');
   done.push(k);save();render();
-  p.innerHTML='<div style="text-align:center;padding:18px 0"><h2>領到 1 滴花蜜</h2><small>已完成 '+done.length+' / '+total+' 個任務</small></div><button class="pri" id="ok">繼續探索</button>';
+  p.innerHTML='<div style="text-align:center;padding:18px 0"><h2>領到 1 滴花蜜</h2><small>已完成 '+done.length+' / '+total+' 個任務</small></div>'+poseBox(t)+'<button class="sec" id="ok">繼續探索</button>';
+  bindPose();
   $('ok').onclick=()=>cnt(z)<z.tasks.length&&z.tasks.length>1?openZone(z):closeSheet();
  };
 }
