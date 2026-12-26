@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>飛牛蝶影｜尋蜜探索</title>
 <link rel="stylesheet" href="style.css">
+<style>
+#album,#view{position:fixed;inset:0;background:#111;display:none;flex-direction:column;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px))}
+#album{z-index:8}#view{z-index:9;align-items:center;justify-content:center;gap:12px}#album.on,#view.on{display:flex}
+#grid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;align-content:start;margin-top:10px}
+#grid img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+#vimg{max-width:100%;max-height:70vh}.row2{display:flex;gap:10px;width:100%;max-width:420px;justify-content:center}
+.head{display:flex;justify-content:space-between;align-items:center}.row2 button{flex:1}
+
+#album,#view{color:#fff}
+#album .side,#view .side{padding:10px 12px;border:1.5px solid #fff;border-radius:4px;background:none;color:#fff;font-size:14px}
+nav button{padding:12px 4px}
+</style>
 </head>
 <body>
 <div class="app">
@@ -16,7 +28,7 @@
  </div>
  <div id="v-rec" style="display:none"></div>
 </div>
-<nav><button id="n1" class="on">地圖</button><button id="n2">我的紀錄</button><button id="take-photo">跟蝴蝶拍照</button></nav>
+<nav><button id="n1" class="on">地圖</button><button id="n2">我的紀錄</button><button id="open-album">相簿</button><button id="take-photo">跟蝴蝶拍照</button></nav>
 <div class="toast" id="toast"></div>
 <div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
 <div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
@@ -34,6 +46,40 @@
   <button class="sec" id="welcome-explore">先開始探索</button>
  </section>
 </div>
+<div id="album"><div class="head"><b>我的相簿</b><button class="side" id="close-album">關閉</button></div><p id="tip" style="font-size:13px;color:#ccc">照片只存在這支手機的瀏覽器裡，重要的請另外儲存。</p><div id="grid"></div></div>
+<div id="view"><img id="vimg" alt="照片"><div class="row2"><button class="side" id="vback">返回</button><button class="side" id="vsave">儲存／分享</button><button class="side" id="vdel">刪除</button></div></div>
+<script>
+(()=>{const $=id=>document.getElementById(id);
+async function share(data){
+ const f=new File([data],'飛牛蝶影.jpg',{type:'image/jpeg'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'飛牛蝶影'});return}catch(e){if(e.name==='AbortError')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download='飛牛蝶影.jpg';a.click();
+}
+// ===== 相簿（IndexedDB）=====
+const openDB=()=>new Promise((ok,no)=>{const r=indexedDB.open('bf2-album',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos',{autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function db(mode,fn){const d=await openDB();return new Promise((ok,no)=>{const t=d.transaction('photos',mode),r=fn(t.objectStore('photos'));t.oncomplete=()=>{d.close();ok(r.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}})}
+let urls=[],cur=null,sure=false;
+async function showAlbum(){
+ $('album').classList.add('on');const g=$('grid');
+ try{
+  const keys=await db('readonly',s=>s.getAllKeys()),list=await db('readonly',s=>s.getAll());
+  urls.forEach(u=>URL.revokeObjectURL(u));urls=[];g.textContent=list.length?'':'還沒有照片';
+  for(let i=list.length-1;i>=0;i--){
+   const data=new Blob([list[i].buf],{type:'image/jpeg'}),u=URL.createObjectURL(data),im=document.createElement('img');urls.push(u);im.src=u;im.alt='照片';
+   im.onclick=()=>{cur={key:keys[i],data};sure=false;$('vdel').textContent='刪除';$('vimg').src=u;$('view').classList.add('on')};g.appendChild(im);
+  }
+ }catch(e){g.textContent='無法讀取相簿'}
+}
+$('open-album').onclick=showAlbum;
+$('close-album').onclick=()=>$('album').classList.remove('on');
+$('vback').onclick=()=>$('view').classList.remove('on');
+$('vsave').onclick=()=>share(cur.data);
+$('vdel').onclick=async()=>{
+ if(!sure){sure=true;$('vdel').textContent='確定刪除？';return}
+ try{await db('readwrite',s=>s.delete(cur.key));$('view').classList.remove('on');showAlbum()}catch(e){$('vdel').textContent='刪除失敗'}
+};
+})();
+</script>
 <script src="zones.js"></script>
 <script src="app.js"></script>
 </body>
