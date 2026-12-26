@@ -37,7 +37,7 @@ const params=new URLSearchParams(location.search),taskLens=params.get('lens');
 const lensId=taskLens||CFG.lens,groupId=params.get('group')||CFG.group;
 let facing=taskLens?'environment':'user',session,stream,cap=null,blob=null;
 async function useCamera(){
- if(stream)stream.getTracks().forEach(t=>t.stop());
+ if(stream){session.pause();stream.getTracks().forEach(t=>t.stop());} // 換鏡頭前先暫停
  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false});
  await session.setSource(createMediaStreamSource(stream,facing==='user'?{transform:Transform2D.MirrorX,cameraType:'user'}:{cameraType:'environment'}));
 }
@@ -76,7 +76,15 @@ async function setupSwap(kit,first){
   };
  }catch(e){console.error(e)}
 }
-$('flip').onclick=async()=>{facing=facing==='user'?'environment':'user';try{await useCamera()}catch(e){msg('切換鏡頭失敗')}};
+let flipping=false;
+$('flip').onclick=async()=>{
+ if(flipping||!stream)return;flipping=true;
+ const old=facing;facing=facing==='user'?'environment':'user';msg('切換鏡頭中…');
+ try{await useCamera();msg('')}
+ catch(e){console.error(e);facing=old;try{await useCamera()}catch(x){}msg('切換鏡頭失敗：'+(e&&e.message||e))}
+ session.play();if(cap)cap.play().catch(()=>{});
+ flipping=false;
+};
 $('back').onclick=()=>{if(history.length>1)history.back();else location.href='index.html'};
 $('shot').onclick=()=>{
  if(!session)return msg('AR 還在載入，請稍等');
