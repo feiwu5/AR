@@ -2,9 +2,9 @@ const $=id=>document.getElementById(id);
 let done=[];try{done=JSON.parse(localStorage.getItem('bf2-done')||'[]')}catch(e){}
 let opened=[];try{opened=JSON.parse(localStorage.getItem('bf2-open')||'[]')}catch(e){}
 const welcome=$('welcome');
-let welcomeSeen=false;try{welcomeSeen=sessionStorage.getItem('bf2-welcome-seen')==='1'}catch(e){}
+let welcomeSeen=false;try{welcomeSeen=localStorage.getItem('bf2-welcome-seen')==='1'}catch(e){}
 if(!welcomeSeen)welcome.classList.add('on');
-function dismissWelcome(){welcome.classList.remove('on');try{sessionStorage.setItem('bf2-welcome-seen','1')}catch(e){}}
+function dismissWelcome(){welcome.classList.remove('on');try{localStorage.setItem('bf2-welcome-seen','1')}catch(e){}}
 function openCamera(){dismissWelcome();location.href='camera.html'}
 $('welcome-camera').onclick=dismissWelcome;
 $('welcome-explore').onclick=dismissWelcome;
@@ -32,7 +32,7 @@ function render(){
  $('v-rec').innerHTML='<div class="rec"><b>花蜜探索者</b><div class="big">'+done.length+' / '+total+'</div><small>已完成任務</small><div class="bar"><i style="width:'+done.length/total*100+'%"></i></div>花蜜：<b class="acc">'+done.length+' 滴</b></div>'
   +ZONES.map(z=>'<div class="rec"><b>'+z.name+'</b> <small>'+cnt(z)+' / '+z.tasks.length+'</small>'+z.tasks.map((t,i)=>'<div class="kbi">'+(done.includes(key(z,i))?'✓ ':'□ ')+(t.tip||'任務 '+(i+1))+'</div>').join('')+'</div>').join('')
   +(done.length==total?'<div class="rec" style="text-align:center"><b>全部任務完成，謝謝你一起探索牧場！</b></div>':'')
-  +'<button class="sec" onclick="if(confirm(\'確定要重新開始嗎？\')){done=[];opened=[];save();try{localStorage.removeItem(\'bf2-open\');localStorage.removeItem(\'bf2-pend\')}catch(x){}render();show(\'map\')}">重新開始</button>';
+  +'<button class="sec" onclick="if(confirm(\'確定要重新開始嗎？\')){done=[];opened=[];save();try{localStorage.removeItem(\'bf2-open\');localStorage.removeItem(\'bf2-welcome-seen\');localStorage.removeItem(\'bf2-pend\')}catch(x){}render();show(\'map\')}">重新開始</button>';
 }
 function show(v){$('v-map').style.display=v=='map'?'':'none';$('v-rec').style.display=v=='rec'?'':'none';$('n1').className=v=='map'?'on':'';$('n2').className=v=='rec'?'on':''}
 $('n1').onclick=()=>show('map');$('n2').onclick=()=>show('rec');

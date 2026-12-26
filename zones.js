@@ -10,7 +10,7 @@
 // 區的 x、y：圈在地圖上的位置（%）。在網址後面加 ?edit，點地圖就會顯示座標。
 const ZONES=[
  {id:'z17',num:17,name:'牛奶屋',x:31.5,y:46.5,tasks:[
-  {img:'images/hint-6.jpg',tip:'找找乳牛雕像',lens:'https://lens.snap.com/experience/bdd8c92e-1dd7-4904-bae4-2057765ac558',photo:''}]},
+  {img:'images/hint-6.jpg',tip:'找找乳牛雕像',lens:'camera.html?group=d13a591d-e801-47e2-b6d6-ae5134a2a0d4&lens=62fb6aac-d907-46d8-8576-6134d66e2f9c',photo:''}]},
  {id:'z27',num:27,name:'乳牛生態區',x:57,y:38.2,tasks:[
   {img:'images/hint-9.jpg',tip:'找找黃頭鷺立牌',lens:'https://lens.snap.com/experience/9c770c0c-8cd1-4d71-a0a6-048cf5fa187c',photo:''},
   {img:'images/hint-14.jpg',tip:'找找荷仕登乳牛和娟姍乳牛',lens:'https://lens.snap.com/experience/c789dfe4-13b5-415b-84b4-9780b8b8f4cf',photo:''}]},
