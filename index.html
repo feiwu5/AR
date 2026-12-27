@@ -95,15 +95,15 @@ body:has(#album.on) #flock,body:has(#sheet.on) #flock{display:none}
 (()=>{
  const box=document.getElementById('flock'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const rnd=(a,b)=>a+Math.random()*(b-a);
- for(let i=0;i<10;i++){
-  const b=document.createElement('div');b.className='bf';b.style.width=rnd(30,52)+'px';
+ for(let i=0;i<4;i++){
+  const b=document.createElement('div');b.className='bf';b.style.width=rnd(26,40)+'px';
   b.innerHTML='<svg viewBox="0 0 64 50"><path fill="#2a1a14" d="M30 26C25 15 13 3 4 4C0 5 1 11 5 17C10 25 20 29 30 29Z"/><path fill="#2c2fa8" d="M29 26C24 17 15 9 8 9C7 14 11 21 17 24C21 26 25 27 29 26Z"/><path fill="#4a63e0" d="M27 25C22 19 17 14 12 13C13 18 18 23 27 25Z"/><path fill="#3d241a" d="M30 29C20 27 10 29 9 36C9 43 17 47 23 43C27 40 30 35 30 32Z"/><g fill="#dfe9ff"><circle cx="7" cy="7" r="1.3"/><circle cx="11" cy="7.5" r="1"/><circle cx="5" cy="11" r="1"/><circle cx="7" cy="16" r="1.2"/><circle cx="11" cy="21" r="1.1"/><circle cx="16" cy="13" r="1.5"/><circle cx="21" cy="19" r="1.2"/><circle cx="15" cy="19" r=".9"/><circle cx="11.5" cy="35" r=".8"/><circle cx="12" cy="39" r=".8"/><circle cx="15" cy="42" r=".8"/><circle cx="19" cy="43.5" r=".8"/></g><g transform="matrix(-1 0 0 1 64 0)"><path fill="#2a1a14" d="M30 26C25 15 13 3 4 4C0 5 1 11 5 17C10 25 20 29 30 29Z"/><path fill="#2c2fa8" d="M29 26C24 17 15 9 8 9C7 14 11 21 17 24C21 26 25 27 29 26Z"/><path fill="#4a63e0" d="M27 25C22 19 17 14 12 13C13 18 18 23 27 25Z"/><path fill="#3d241a" d="M30 29C20 27 10 29 9 36C9 43 17 47 23 43C27 40 30 35 30 32Z"/><g fill="#dfe9ff"><circle cx="7" cy="7" r="1.3"/><circle cx="11" cy="7.5" r="1"/><circle cx="5" cy="11" r="1"/><circle cx="7" cy="16" r="1.2"/><circle cx="11" cy="21" r="1.1"/><circle cx="16" cy="13" r="1.5"/><circle cx="21" cy="19" r="1.2"/><circle cx="15" cy="19" r=".9"/><circle cx="11.5" cy="35" r=".8"/><circle cx="12" cy="39" r=".8"/><circle cx="15" cy="42" r=".8"/><circle cx="19" cy="43.5" r=".8"/></g></g><ellipse cx="32" cy="31" rx="2" ry="10" fill="#140c09"/><circle cx="32" cy="20" r="2.4" fill="#140c09"/><path d="M31 19C28 13 26 10 23 9M33 19C36 13 38 10 41 9" stroke="#140c09" stroke-width=".9" fill="none" stroke-linecap="round"/></svg>';
   b.firstChild.style.animationDuration=rnd(.22,.4)+'s';box.appendChild(b);
   let x=rnd(0,innerWidth),y=rnd(0,innerHeight);
   const fly=()=>{
    const nx=rnd(-20,innerWidth),ny=rnd(0,innerHeight-40),tilt=Math.max(-35,Math.min(35,(nx-x)/6));
    const mid='translate('+((x+nx)/2+rnd(-60,60))+'px,'+((y+ny)/2+rnd(-60,60))+'px) rotate('+tilt+'deg)';
-   b.animate([{transform:'translate('+x+'px,'+y+'px) rotate(0deg)'},{transform:mid},{transform:'translate('+nx+'px,'+ny+'px) rotate(0deg)'}],{duration:rnd(4000,8000),easing:'ease-in-out',fill:'forwards'}).onfinish=fly;
+   b.animate([{transform:'translate('+x+'px,'+y+'px) rotate(0deg)'},{transform:mid},{transform:'translate('+nx+'px,'+ny+'px) rotate(0deg)'}],{duration:rnd(6000,11000),easing:'ease-in-out',fill:'forwards'}).onfinish=fly;
    x=nx;y=ny;
   };
   if(still)b.style.transform='translate('+x+'px,'+y+'px)';else fly();
