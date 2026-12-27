@@ -54,6 +54,19 @@ function bindPose(){
   catch(e){out.textContent='照片儲存失敗，請再試一次'}
   f.value='';};
 }
+// ===== 領花蜜動畫：水滴彈出、金色光點散開，再飛向右上角計數 =====
+function nectarFx(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const add=(css,html)=>{const e=document.createElement('div');e.style.cssText='position:fixed;left:50%;top:45%;pointer-events:none;z-index:12;'+css;e.innerHTML=html||'';document.body.appendChild(e);return e};
+ for(let i=0;i<14;i++){
+  const a=i/14*Math.PI*2,p=add('width:10px;height:10px;margin:-5px;border-radius:50%;background:#f2b521');
+  p.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+Math.cos(a)*130+'px,'+Math.sin(a)*130+'px) scale(.2)',opacity:0}],{duration:900,easing:'ease-out',fill:'forwards'}).onfinish=()=>p.remove();
+ }
+ const d=add('width:90px;height:120px;margin:-60px 0 0 -45px','<svg viewBox="0 0 30 40" width="90" height="120"><path d="M15 2C15 2 3 18 3 27a12 12 0 0 0 24 0C27 18 15 2 15 2Z" fill="#f2b521" stroke="#b9770e" stroke-width="1.5"/><ellipse cx="10" cy="27" rx="2.5" ry="5" fill="#fff" opacity=".7"/></svg>');
+ const r=$('nc').getBoundingClientRect(),dx=r.left+r.width/2-innerWidth*.5,dy=Math.max(r.top+r.height/2,20)-innerHeight*.45;
+ d.animate([{transform:'scale(0)'},{transform:'scale(1.25)',offset:.25},{transform:'scale(1)',offset:.4},{transform:'scale(1)',offset:.65},{transform:'translate('+dx+'px,'+dy+'px) scale(.15)'}],{duration:1500,easing:'ease-in-out',fill:'forwards'})
+  .onfinish=()=>{d.remove();$('nc').style.display='inline-block';$('nc').animate([{transform:'scale(1)'},{transform:'scale(2)'},{transform:'scale(1)'}],{duration:400})};
+}
 function openZone(z){
  $('sheet').classList.add('on');
  if(z.tasks.length==1)return openTask(z,0);
@@ -78,7 +91,7 @@ function openTask(z,i){
  if($('claim'))$('claim').onclick=()=>{
   if(!opened.includes(k))return toast('請先開啟AR鏡頭');
   if($('pc')&&!$('pc').checked)return toast('先完成合照任務喔～');
-  done.push(k);save();render();
+  done.push(k);save();render();nectarFx();
   p.innerHTML='<div style="text-align:center;padding:18px 0"><h2>領到 1 滴花蜜</h2><small>已完成 '+done.length+' / '+total+' 個任務</small></div>'+poseBox(t)+'<button class="sec" id="ok">繼續探索</button>';
   bindPose();
   $('ok').onclick=()=>cnt(z)<z.tasks.length&&z.tasks.length>1?openZone(z):closeSheet();
